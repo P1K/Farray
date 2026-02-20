@@ -20,5 +20,7 @@ val find_map : ('a -> 'b option) -> 'a farray -> 'b option
 val find_index : ('a -> bool) -> 'a farray -> int option
 val find_mapi : (int -> 'a -> 'b option) -> 'a farray -> 'b option
 val to_list : 'a farray -> 'a list
+val to_list_rev : 'a farray -> 'a list
 val of_list : 'a list -> 'a farray
 val append : 'a farray -> 'a farray -> 'a farray
+val concat : 'a farray list -> 'a farray

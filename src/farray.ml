@@ -261,6 +261,10 @@ let _to_list_append { a } acc =
 
 let to_list a = _to_list_append a []
 
+(* appends a in reverse order to acc *)
+let _to_list_rev_append a acc = fold_left (Fun.flip List.cons) a acc
+
+let to_list_rev a = _to_list_rev_append a []
 
 (* linear-time of_list: build the tree from the bottom
    (the usual algorithm for this kinda stuff) *)
@@ -293,14 +297,16 @@ let _revlen x =
     in
     rl 0 [] x
 
+(* main version has input already reverses and length
+   known, for more economical joint use with
+   to_list_rev in append *)
 (* argument for linear cost of loop:
    every element of ins1 is popped once to out,
    then popped once from out to ins2';
    every element of ins2 is popped once
    that's it
 *)
-let of_list x =
-    let length, xr = _revlen x in
+let _of_list_rev xr length  =
     if length = 0 then { length ; a = E } else
     let dc, dcs = _depth_card length in
     let rec starter = E::starter in
@@ -317,5 +323,17 @@ let of_list x =
     in
     { length ; a = List.hd @@ loop xr starter [] 0 dc dcs }
 
+let of_list x =
+    let length, xr = _revlen x in _of_list_rev xr length
+
 (* linear-time *)
-let append a1 a2 = of_list @@ _to_list_append a1 @@ to_list a2
+let append ({ length = len1} as a1) ({ length = len2} as a2) =
+    _of_list_rev (_to_list_rev_append a2 @@ to_list_rev a1) (len1 + len2)
+
+(* builds the big list, but otherwise not inefficient? *)
+let concat ax =
+    let fox c { length } =  c + length in
+    let foy = _to_list_rev_append in
+    let foxey (x, y) e = fox x e, foy e y in
+    let tot_len, as_list = List.fold_left foxey (0, []) ax in
+    _of_list_rev as_list tot_len

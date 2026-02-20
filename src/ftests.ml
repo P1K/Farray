@@ -34,6 +34,9 @@ let test_mapi () =
 let test_to_list () =
     to_list fa = (List.init 27 Fun.id)
 
+let test_to_list_rev () =
+    to_list_rev fa = List.rev @@ List.init 27 Fun.id
+
 let test_of_list () =
     of_list (List.init 27 Fun.id) = fa &&
     of_list (List.init 10 Fun.id) = fa1 &&
@@ -43,6 +46,13 @@ let test_of_list () =
 
 let test_append () =
     fa = (append fa1 fa2)
+
+let test_concat () =
+    fa = concat [fa1; fa2] &&
+    let a1 = of_list [0;1;2;3] in
+    let a2 = of_list [4;5;6;7] in
+    let a3 = of_list [8;9;10] in
+    to_list @@ concat [a1; a2; a3] = [0; 1; 2; 3; 4; 5; 6; 7; 8; 9; 10]
 
 let test_find_opt () =
     find_opt (fun x -> x > 30) fa = None &&
@@ -122,8 +132,10 @@ let test_all () =
     assert (test_map ()) ;
     assert (test_mapi ()) ;
     assert (test_to_list ()) ;
+    assert (test_to_list_rev ()) ;
     assert (test_of_list ()) ;
     assert (test_append ()) ;
+    assert (test_concat ()) ;
     assert (test_find_opt ()) ;
     assert (test_find_index ()) ;
     assert (test_find_map ()) ;
