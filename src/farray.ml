@@ -5,7 +5,7 @@ type 'a farray = { length : int ; a : 'a tree }
 
 (* general helpers *)
 
-(* log2 i is is depth of the node of index i, starting from root with index 1 and depth 0
+(* log2 i is the depth of the node of index i, starting from root with index 1 and depth 0
    currently pretty naive, but it's never used in critical places
    ideally would be implemented usin a fast lzc/nlz function *)
 let rec _log2 i =
@@ -185,8 +185,8 @@ let fold_left f { a } e =
         match _pop_opt q with
         | None -> acc
         | Some (N (x, E, E), qs) -> (loop[@tailcall]) (f acc x) qs
-        | Some (N (x, k, E), qs) -> (loop[@tailcall]) (f acc x) @@ _push k qs
-        | Some (N (x, k1, k2), qs) -> (loop[@tailcall]) (f acc x) @@ _push k2 @@ _push k1 qs
+        | Some (N (x, k, E), qs) -> (loop[@tailcall]) (f acc x) (_push k qs)
+        | Some (N (x, k1, k2), qs) -> (loop[@tailcall]) (f acc x) (_push k2 @@ _push k1 qs)
         | _ -> assert false
     in
     if a = E then e else
